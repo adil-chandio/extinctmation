@@ -140,3 +140,12 @@ these were found and fixed:
 | Two cuts invisible | dark card → dark scene: neither global luma nor a global histogram sees it; a **pooled 32×18 grid diff** does |
 | Audio 8 LU too quiet | RMS is not loudness; BS.1770 K-weighting is required |
 | Audio 3 LU too hot after that fix | the meter measured mono while the deliverable is stereo — identical channels sum |
+
+## The film
+
+* **Drive (public, no login):** https://drive.google.com/file/d/1CIROBPUWFho2wxFFW8qXpcyhXhri4EuA/view
+  — `orca-first-minute-v2.mp4`, 36 MB, 1280×720, 30 fps, 60.0 s, H.264 + AAC
+* **Interactive player:** `python3 serve.py` → `http://localhost:8000/web/`
+  (film + cut timeline + forensic HUD + source compare mode)
+* **Local copy:** `out/orca-first-minute.mp4` — rebuild it any time with
+  `graphics/render_mp4.py` (≈4 min on one core, no GPU)
