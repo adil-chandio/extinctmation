@@ -1,0 +1,19 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# scratch / staging
+.scratch/
+google_drive/
+
+# rendered media: too large for git; rebuild with graphics/render_mp4.py
+out/*.mp4
+out/.bed.wav
+
+# keep the narration clips that the renderer mixes in (audio/wav/*.wav),
+# drop the mp3 originals
+
+# os
+.DS_Store
+analysis/.ffmpeg

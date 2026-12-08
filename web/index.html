@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forensic Reconstruction — Why Do Orcas Keep Trying to Feed Humans?</title>
+<style>
+  :root{
+    --bg:#070c10; --panel:#0d151b; --panel2:#111d25; --line:#1e3038;
+    --ink:#e8eef0; --dim:#8ea3ad; --amber:#f7b858; --red:#cc3c2c; --teal:#5fa9b8;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--teal)}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+
+  header{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;
+    justify-content:space-between;margin-bottom:22px}
+  h1{font-size:clamp(20px,2.4vw,30px);line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--dim);font-size:14px;max-width:62ch;line-height:1.55}
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--amber);border:1px solid #3a2f1c;background:#160f06;padding:6px 10px;border-radius:999px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--line);
+    padding:5px 9px;border-radius:6px;background:var(--panel)}
+  .badge b{color:var(--ink);font-weight:600}
+
+  .stage{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    position:relative}
+  .stage video{display:block;width:100%;height:auto;background:#000}
+  .compare{display:grid;grid-template-columns:1fr 1fr}
+  .compare .half{position:relative;overflow:hidden;background:#000}
+  .compare .half img{display:block;width:100%;height:auto}
+  .compare .half .lbl{position:absolute;left:10px;top:10px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:5px;
+    background:rgba(0,0,0,.6);color:var(--dim);backdrop-filter:blur(4px)}
+  .hidden{display:none !important}
+
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--ink);
+    background:var(--panel);border:1px solid var(--line);padding:9px 14px;border-radius:8px;
+    cursor:pointer;transition:.15s}
+  button:hover{background:var(--panel2);border-color:#2b4550}
+  button.on{background:#1b2b1a;border-color:#3c5a34;color:#bfe3b4}
+  button.primary{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:700}
+  button.primary:hover{filter:brightness(1.08)}
+
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:22px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h2{margin:0 0 12px;font-size:11px;font-family:var(--mono);letter-spacing:.16em;
+    text-transform:uppercase;color:var(--dim);font-weight:600}
+
+  /* timeline strip */
+  #strip{position:relative;height:78px;border-radius:8px;overflow:hidden;background:#0a1218;
+    border:1px solid var(--line);cursor:pointer}
+  #stripInner{position:absolute;inset:0;display:flex}
+  #stripInner .seg{position:relative;height:100%;border-right:1px solid rgba(0,0,0,.55)}
+  #stripInner .seg span{position:absolute;bottom:5px;left:5px;font-family:var(--mono);font-size:9px;
+    color:rgba(255,255,255,.5)}
+  #playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;
+    pointer-events:none;transform:translateX(-1px)}
+  .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;
+    color:#546b76;margin-top:6px}
+
+  /* audio meter */
+  #wave{width:100%;height:64px;display:block}
+  .lbl2{font-family:var(--mono);font-size:10px;color:#546b76;letter-spacing:.1em}
+
+  /* shot card */
+  .shotk{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:baseline}
+  .k{font-family:var(--mono);font-size:11px;color:#546b76;letter-spacing:.08em}
+  .v{font-size:14px;line-height:1.45}
+  .cap{font-size:19px;line-height:1.35;letter-spacing:-.01em}
+  .sw{display:flex;gap:6px;margin-top:4px}
+  .sw i{width:26px;height:16px;border-radius:3px;display:block;border:1px solid rgba(255,255,255,.1)}
+
+  /* method list */
+  ol.steps{margin:0;padding-left:20px;color:var(--dim);font-size:13.5px;line-height:1.75}
+  ol.steps b{color:var(--ink);font-weight:600}
+  code{font-family:var(--mono);font-size:12px;background:#0a1218;border:1px solid var(--line);
+    padding:1px 5px;border-radius:4px;color:#a9c6d0}
+
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;
+    margin-top:14px;max-height:230px;overflow-y:auto;padding-right:4px}
+  .thumbs button{padding:0;border:1px solid var(--line);background:#000;border-radius:6px;
+    overflow:hidden;position:relative;aspect-ratio:16/9;cursor:pointer}
+  .thumbs button img{width:100%;height:100%;object-fit:cover;display:block;opacity:.78}
+  .thumbs button:hover img{opacity:1}
+  .thumbs button .n{position:absolute;left:3px;top:2px;font-family:var(--mono);font-size:9px;
+    color:#cfe3e8;text-shadow:0 1px 3px #000}
+  .thumbs button.cur{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+  footer{margin-top:34px;color:#546b76;font-size:12px;line-height:1.7;
+    border-top:1px solid var(--line);padding-top:16px}
+  .play{display:inline-flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="tag">forensic reconstruction · 60 s · all code</div>
+      <h1>Why do orcas keep trying to feed humans?</h1>
+      <div class="sub">
+        A recreation of the source video's first minute, rebuilt from measurements of the
+        actual file — its real shot boundaries, real on-screen captions, measured palette and
+        measured loudness. Nothing here is traced or copied: every frame is drawn by the
+        Python vector engine in <code>graphics/</code>.
+      </div>
+      <div class="badges" id="badges"></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <video id="film" src="../out/orca-first-minute.mp4" playsinline preload="metadata"
+           poster="../web/poster.jpg"></video>
+    <div id="cmpWrap" class="compare hidden">
+      <div class="half"><img id="cmpRef" alt="source frame"><div class="lbl" id="cmpRefLbl">source</div></div>
+      <div class="half"><img id="cmpRec" alt="recreation frame"><div class="lbl">recreation</div></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button id="play" class="primary play">▶&nbsp; play</button>
+    <button id="cmpBtn">⇄ compare with source</button>
+    <button id="hudBtn" class="on">◫ forensic HUD</button>
+    <span class="lbl2" id="timecode">00:00.00 / 01:00.00</span>
+  </div>
+
+  <div class="grid" id="hud">
+    <div class="card">
+      <h2>Cut timeline · measured boundaries</h2>
+      <div id="strip"><div id="stripInner"></div><div id="playhead"></div></div>
+      <div class="ticks"><span>0s</span><span>10</span><span>20</span><span>30</span>
+        <span>40</span><span>50</span><span>60s</span></div>
+      <div style="margin-top:16px">
+        <div class="lbl2" style="margin-bottom:6px">SOURCE AUDIO ENVELOPE · dBFS @ 50 ms</div>
+        <canvas id="wave" width="720" height="64"></canvas>
+        <div class="lbl2" id="audioLbl" style="margin-top:6px"></div>
+      </div>
+      <ol class="steps" style="margin-top:18px">
+        <li><b>Shot boundaries</b> — three independent detectors (luma frame-diff, colour
+          histogram, spatial grid) with local-adaptive thresholds. Union of the three found
+          <b>23 cuts</b>; two of them are invisible to luma alone (dark card → dark scene).</li>
+        <li><b>Captions</b> — transcribed from the burned-in text frame by frame, and their
+          colours sampled: <code>#F7B858</code> keyword amber, <code>#CC3C2C</code> alarm red.</li>
+        <li><b>Loudness</b> — the recreation renders to the source's own measured
+          <b>-14.9 LUFS / -3.5 dBTP</b>.</li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Shot <span id="shotNum">1</span> / 24</h2>
+        <div class="shotk">
+          <div class="k">TIME</div><div class="v" id="sTime">0.00 – 1.10 s</div>
+          <div class="k">WHAT</div><div class="v" id="sTitle">—</div>
+          <div class="k">CAPTION</div><div class="v cap" id="sCaption">—</div>
+          <div class="k">LUMA</div><div class="v" id="sLuma">—</div>
+          <div class="k">PALETTE</div><div class="v"><div class="sw" id="sPal"></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Source reference frames · 1 fps region</h2>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="lbl2" style="margin-top:10px">Click a frame to fill in the compare pane.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Source: <i>“Why Do Orcas Keep Trying to Feed Humans. It's Not Kindness”</i> — 1280×720,
+    30 fps, 13:50, measured at <span id="ftSrc"></span>. The recreation reproduces the first
+    minute's <b>structure</b> (shot count, cut times, caption copy, palette, loudness) with
+    original vector artwork; it is not a copy of the footage.<br>
+    Built with: PIL + numpy (+scipy) vector rasteriser · procedural orca rig · ffmpeg H.264/AAC ·
+    synthesised ambience · narration script written from the measured caption copy.
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let DATA = null, curShot = -1, cmpOn = false;
+
+function fmt(x, p=2){ return x.toFixed(p).padStart(p ? 5 : 2, '0'); }
+
+async function boot(){
+  DATA = await (await fetch('data.json')).json();
+  const f = DATA.film, s = DATA.source;
+
+  // badges
+  $('#badges').innerHTML = [
+    `shots <b>${DATA.shots.length}</b>`,
+    `cuts <b>${DATA.cuts.length}</b>`,
+    `measured <b>${s.lufs} LUFS</b>`,
+    `source luma-matched palette`,
+    `render <b>${f.w||1280}×${f.h||720} @ ${f.fps}fps</b>`,
+  ].map(t => `<span class="badge">${t}</span>`).join('');
+  $('#ftSrc').textContent = `${s.w}×${s.h} @ ${s.fps} fps, ${(s.dur/60).toFixed(2)} min, ${s.lufs} LUFS`;
+
+  buildStrip();
+  buildWave();
+  buildThumbs();
+  requestAnimationFrame(tick);
+}
+
+function buildStrip(){
+  const inner = $('#stripInner'); inner.innerHTML = '';
+  const total = DATA.shots[DATA.shots.length-1].end;
+  DATA.shots.forEach(sh => {
+    const d = document.createElement('div');
+    d.className = 'seg';
+    d.style.width = (100 * (sh.end - sh.start) / total) + '%';
+    const c = sh.palette[0] || '#12222c';
+    d.style.background = `linear-gradient(180deg, ${c}, #0a1218)`;
+    d.title = `${sh.start.toFixed(2)}s — ${sh.title}`;
+    if (sh.dur > 2.4) d.innerHTML = `<span>${sh.i}</span>`;
+    inner.appendChild(d);
+  });
+}
+
+function buildWave(){
+  const cv = $('#wave'), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  g.clearRect(0,0,W,H);
+  const a = DATA.audio, lo = -60, hi = 0;
+  g.fillStyle = '#0a1218'; g.fillRect(0,0,W,H);
+  // grid
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+  for (let i=0;i<=4;i++){ const y = H*i/4; g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+  const n = a.length, tmax = DATA.shots[DATA.shots.length-1].end;
+  const xOf = t => W * (t / tmax);
+  const yOf = db => H - (Math.max(lo, Math.min(hi, db)) - lo) / (hi - lo) * H;
+  // fill
+  g.beginPath(); g.moveTo(0, H);
+  a.forEach(([t,db]) => g.lineTo(xOf(t), yOf(db)));
+  g.lineTo(W, H); g.closePath();
+  const grd = g.createLinearGradient(0,0,0,H);
+  grd.addColorStop(0,'rgba(247,184,88,.55)'); grd.addColorStop(1,'rgba(95,169,184,.12)');
+  g.fillStyle = grd; g.fill();
+  // cut markers
+  g.strokeStyle = 'rgba(255,255,255,.18)';
+  DATA.cuts.forEach(t => { const x = xOf(t); g.beginPath(); g.moveTo(x,0); g.lineTo(x,H*0.5); g.stroke(); });
+  $('#audioLbl').textContent = `speech ${(DATA.source.speech_ratio*100).toFixed(0)}% of the minute · ${DATA.cuts.length} cut transients visible as fits in the envelope`;
+}
+
+function buildThumbs(){
+  const box = $('#thumbs');
+  for (let i=1;i<=DATA.refFrames;i++){
+    const b = document.createElement('button');
+    b.dataset.n = i;
+    b.innerHTML = `<img loading="lazy" src="../analysis/frames/f${String(i).padStart(3,'0')}.jpg" alt="source frame ${i}"><span class="n">${i}s</span>`;
+    b.onclick = () => { setCmp(true); $('#cmpRef').src = b.querySelector('img').src; $('#cmpRefLbl').textContent = `source · ${i}s`; };
+    box.appendChild(b);
+  }
+}
+
+function currentShot(t){
+  const s = DATA.shots;
+  for (let i=s.length-1;i>=0;i--) if (t >= s[i].start) return i;
+  return 0;
+}
+
+function setShot(i){
+  if (i === curShot) return;
+  curShot = i;
+  const s = DATA.shots[i];
+  $('#shotNum').textContent = s.i;
+  $('#sTime').textContent = `${s.start.toFixed(2)} – ${s.end.toFixed(2)} s  (${s.dur.toFixed(2)}s)`;
+  $('#sTitle').textContent = s.title + (s.matted ? '  · 2.2:1 matte' : '');
+  $('#sCaption').innerHTML = s.words.length
+    ? s.words.map(w => `<span style="color:${w.c}">${w.t}</span>`).join('')
+    : '<span style="color:#546b76">no burned-in caption on this shot</span>';
+  $('#sLuma').textContent = s.luma != null ? `${s.luma} / 255 mean` : '—';
+  $('#sPal').innerHTML = s.palette.map(c => `<i style="background:${c}" title="${c}"></i>`).join('');
+  [...$('#thumbs').children].forEach(b => b.classList.toggle('cur',
+    Math.abs(+b.dataset.n - (s.start + s.dur/2)) < 0.6));
+  if (cmpOn && !$('#cmpRef').dataset.pinned){
+    const near = Math.max(1, Math.min(DATA.refFrames, Math.round(s.start + Math.min(s.dur, 1.0)/2)));
+    $('#cmpRef').src = `../analysis/frames/f${String(near).padStart(3,'0')}.jpg`;
+    $('#cmpRefLbl').textContent = `source · ${near}s`;
+  }
+}
+
+function tick(){
+  const v = $('#film');
+  const t = v.currentTime || 0;
+  $('#timecode').textContent = `00:${fmt(t)} / 01:00.00`;
+  $('#playhead').style.left = (100 * t / 60) + '%';
+  setShot(currentShot(t));
+  requestAnimationFrame(tick);
+}
+
+function setCmp(on){
+  cmpOn = on;
+  $('#film').classList.toggle('hidden', on);
+  $('#cmpWrap').classList.toggle('hidden', !on);
+  $('#cmpBtn').classList.toggle('on', on);
+  if (on){
+    const s = DATA.shots[Math.max(0,curShot)];
+    const near = Math.max(1, Math.min(DATA.refFrames, Math.round(s.start + Math.min(s.dur,1)/2)));
+    $('#cmpRef').src = `../analysis/frames/f${String(near).padStart(3,'0')}.jpg`;
+  }
+}
+
+$('#play').onclick = () => {
+  const v = $('#film');
+  if (v.paused){ v.play(); $('#play').innerHTML = '❚❚&nbsp; pause'; }
+  else { v.pause(); $('#play').innerHTML = '▶&nbsp; play'; }
+};
+$('#cmpBtn').onclick = () => setCmp(!cmpOn);
+$('#hudBtn').onclick = e => {
+  const on = !$('#hud').classList.contains('hidden');
+  $('#hud').classList.toggle('hidden', on);
+  e.currentTarget.classList.toggle('on', !on);
+};
+$('#strip').onclick = e => {
+  const r = $('#strip').getBoundingClientRect();
+  const t = 60 * (e.clientX - r.left) / r.width;
+  $('#film').currentTime = Math.max(0, Math.min(59.9, t));
+};
+boot();
+</script>
+</body>
+</html>
