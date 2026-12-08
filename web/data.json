@@ -50,7 +50,7 @@
    "words": [
     {
      "t": "all on",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 28.3,
@@ -71,11 +71,11 @@
    "words": [
     {
      "t": "a small ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "RESEARCH BOAT",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 122.9,
@@ -96,11 +96,11 @@
    "words": [
     {
      "t": "northern ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "VANCOUVER ISLAND",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 74.3,
@@ -121,11 +121,11 @@
    "words": [
     {
      "t": "a young ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "FEMALE ORCA",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 51.6,
@@ -146,11 +146,11 @@
    "words": [
     {
      "t": "all on ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "HER OWN",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 47.2,
@@ -171,11 +171,11 @@
    "words": [
     {
      "t": "researchers call her ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "SAM",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 43.3,
@@ -196,11 +196,11 @@
    "words": [
     {
      "t": "carrying ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "SOMETHING",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 41.7,
@@ -221,15 +221,15 @@
    "words": [
     {
      "t": "a few ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "METRES",
-     "c": "#ffffff"
+     "c": "#F7B858"
     },
     {
      "t": " from the boat",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 78.5,
@@ -250,7 +250,7 @@
    "words": [
     {
      "t": "HARBOUR SEAL",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 31.9,
@@ -271,11 +271,11 @@
    "words": [
     {
      "t": "freshly ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "KILLED",
-     "c": "#ffffff"
+     "c": "#CC3C2C"
     }
    ],
    "luma": 50.9,
@@ -296,15 +296,15 @@
    "words": [
     {
      "t": "she ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "BACKS OFF",
-     "c": "#ffffff"
+     "c": "#F7B858"
     },
     {
      "t": " a little",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 115.5,
@@ -325,11 +325,11 @@
    "words": [
     {
      "t": "and ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "WATCHES YOU",
-     "c": "#ffffff"
+     "c": "#CC3C2C"
     }
    ],
    "luma": 89.4,
@@ -350,7 +350,7 @@
    "words": [
     {
      "t": "WILD PREDATORS",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 53.2,
@@ -371,11 +371,11 @@
    "words": [
     {
      "t": "WILD PREDATORS ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "DON'T FEED PEOPLE",
-     "c": "#ffffff"
+     "c": "#CC3C2C"
     }
    ],
    "luma": 27.6,
@@ -412,11 +412,11 @@
    "words": [
     {
      "t": "BEARS",
-     "c": "#ffffff"
+     "c": "#F7B858"
     },
     {
      "t": " raid your bins",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 50.3,
@@ -437,11 +437,11 @@
    "words": [
     {
      "t": "GULLS",
-     "c": "#ffffff"
+     "c": "#F7B858"
     },
     {
      "t": " steal your chips",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 61.9,
@@ -462,11 +462,11 @@
    "words": [
     {
      "t": "SHARKS",
-     "c": "#ffffff"
+     "c": "#F7B858"
     },
     {
      "t": " take fish off fishing lines",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 70.2,
@@ -487,11 +487,11 @@
    "words": [
     {
      "t": "away from ",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     },
     {
      "t": "YOU",
-     "c": "#ffffff"
+     "c": "#F7B858"
     }
    ],
    "luma": 30.6,
@@ -512,11 +512,11 @@
    "words": [
     {
      "t": "ORCAS",
-     "c": "#ffffff"
+     "c": "#CC3C2C"
     },
     {
      "t": " keep breaking it",
-     "c": "#ffffff"
+     "c": "#F3F2EC"
     }
    ],
    "luma": 54.9,

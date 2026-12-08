@@ -416,16 +416,30 @@ def shot_13(c, lt, dur, ctx):
     caption(c, lt, [("WILD PREDATORS", CAP_WHITE)], appear=0.15, size=42)
 
 
-def bear(c, x, y, s, alpha=1.0):
-    """A grizzly silhouette in profile, standing on all fours."""
-    c.poly([(x + px * s, y + py * s) for px, py in
-            [(-70, 0), (-64, -34), (-40, -48), (-6, -50), (22, -44), (40, -34), (52, -20),
+BEAR_BODY = [(-70, 0), (-64, -34), (-40, -48), (-6, -50), (22, -44), (40, -34), (52, -20),
              (66, -16), (74, -6), (70, 0), (56, 0), (52, -12), (10, -14), (-16, -12),
-             (-22, 0), (-36, 0), (-40, -12), (-62, -10)]], (10, 10, 12), alpha)
-    # hump
-    c.poly([(x + px * s, y + py * s) for px, py in
-            [(-56, -36), (-46, -52), (-26, -56), (-10, -50), (-24, -44), (-44, -42)]],
-           (10, 10, 12), alpha)
+             (-22, 0), (-36, 0), (-40, -12), (-62, -10)]
+BEAR_HUMP = [(-56, -36), (-46, -52), (-26, -56), (-10, -50), (-24, -44), (-44, -42)]
+
+
+def bear(c, x, y, s, alpha=1.0, rim=False):
+    """
+    A grizzly silhouette in profile, standing on all fours.
+
+    `rim` draws a lit edge first: a pure-black bear on a near-black ground is
+    invisible, and in the reference the animal is always separated from the
+    background by the sky or a light source.
+    """
+    body = (10, 10, 12) if not rim else (30, 32, 38)   # a touch of fill so it isn't a hole
+    if rim:
+        grow = 1.055
+        for shape in (BEAR_BODY, BEAR_HUMP):
+            cx = sum(p[0] for p in shape) / len(shape)
+            cy = sum(p[1] for p in shape) / len(shape)
+            r = [(cx + (px - cx) * grow, cy + (py - cy) * grow) for px, py in shape]
+            c.poly([(x + px * s, y + py * s) for px, py in r], (118, 150, 160), 0.55 * alpha)
+    c.poly([(x + px * s, y + py * s) for px, py in BEAR_BODY], body, alpha)
+    c.poly([(x + px * s, y + py * s) for px, py in BEAR_HUMP], body, alpha)
 
 
 def shot_14(c, lt, dur, ctx):
@@ -477,8 +491,8 @@ def shot_16(c, lt, dur, ctx):
     c.rect(c.w * 0.53, c.h * 0.50, c.w * 0.61, c.h * 0.76, (46, 84, 64))
     c.poly([(c.w * 0.44, c.h * 0.52), (c.w * 0.48, c.h * 0.46), (c.w * 0.52, c.h * 0.52)],
            (66, 88, 106))
-    # the bear, mid-raid
-    bear(c, c.w * 0.36, c.h * 0.76, 1.35)
+    # the bear, mid-raid: rim-lit by the window so it isn't a shape in the dark
+    bear(c, c.w * 0.245, c.h * 0.775, 1.55, rim=True)
     vign(c, 0.44)
     caption(c, lt, [("BEARS", CAP_AMBER), (" raid your bins", CAP_WHITE)], appear=0.12, size=40)
 
@@ -649,18 +663,20 @@ def shot_21(c, lt, dur, ctx):
 def shot_22(c, lt, dur, ctx):
     """Count: ten."""
     S.abyss(c, ctx["t"], shafts=2, shaft_alpha=0.05, depth=1.5)
-    S.tally(c, c.w * 0.335, c.h * 0.175, 44, 10, (176, 202, 214), 0.95, per_row=5)
-    c.text(c.w * 0.5, c.h * 0.665, "10", 128, CAP_AMBER, True, "ms", tracking=-2)
-    c.text(c.w * 0.5, c.h * 0.79, "DOCUMENTED TIMES", 20, CAP_WHITE, True, "ms", tracking=3)
+    # tally fully ABOVE the numeral; overlapping them was invisible at a glance
+    # in a still but obvious on screen
+    S.tally(c, c.w * 0.363, c.h * 0.175, 36, 10, (176, 202, 214), 0.95, per_row=5)
+    c.text(c.w * 0.5, c.h * 0.70, "10", 118, CAP_AMBER, True, "ms", tracking=-2)
+    c.text(c.w * 0.5, c.h * 0.84, "DOCUMENTED TIMES", 20, CAP_WHITE, True, "ms", tracking=3)
     vign(c, 0.40)
 
 
 def shot_23(c, lt, dur, ctx):
     """Count: thirty-three, filling the frame with tally marks."""
     S.abyss(c, ctx["t"], shafts=2, shaft_alpha=0.04, depth=1.5)
-    S.tally(c, c.w * 0.255, c.h * 0.135, 26, 33, (176, 202, 214), 0.95, per_row=11)
-    c.text(c.w * 0.5, c.h * 0.72, "33", 120, CAP_AMBER, True, "ms", tracking=-2)
-    c.text(c.w * 0.5, c.h * 0.82, "DOCUMENTED TIMES", 20, CAP_WHITE, True, "ms", tracking=3)
+    S.tally(c, c.w * 0.285, c.h * 0.105, 24, 33, (176, 202, 214), 0.95, per_row=11)
+    c.text(c.w * 0.5, c.h * 0.70, "33", 110, CAP_AMBER, True, "ms", tracking=-2)
+    c.text(c.w * 0.5, c.h * 0.84, "DOCUMENTED TIMES", 20, CAP_WHITE, True, "ms", tracking=3)
     vign(c, 0.40)
 
 

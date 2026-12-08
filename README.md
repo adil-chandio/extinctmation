@@ -121,3 +121,22 @@ audio/wav/    narration clips (generated), mp3 originals
 out/          the rendered film
 serve.py      preview server with byte-range support
 ```
+
+---
+
+## Iteration log (what the inspection loop caught)
+
+Every scene was reviewed as a still before it went into the film, which is how
+these were found and fixed:
+
+| Symptom | Root cause |
+|---|---|
+| Orca in a "belly-up" shot appeared sideways, tail pointing at camera | local model space is `x` = snout→tail; the vertical pose needed `rot = +π/2`, not `−π/2` |
+| A white plank sticking out sideways from the tail | in the belly view the flukes are edge-on and hidden — they should not be drawn at all |
+| A dark wedge across the white chin that looked like a **grin** | the pectoral flipper was drawn under the head, on top of the chin; moved behind it |
+| A black notch splitting the chin | a hand-looped Catmull polygon self-intersected; replaced with a straight-edge band and an ellipse eye patch |
+| Cuts at ΔY ≈ 0.00 (graph empty) | frame-diff values are 0–100, not 0–1 — the threshold was off by two orders of magnitude |
+| Letterbox reported as none / as 57 % | bars are *dark*, not black, and dark *water* is not a bar: bars are **stationary, flat** strips, so detection needs row variance over time, not a luma test |
+| Two cuts invisible | dark card → dark scene: neither global luma nor a global histogram sees it; a **pooled 32×18 grid diff** does |
+| Audio 8 LU too quiet | RMS is not loudness; BS.1770 K-weighting is required |
+| Audio 3 LU too hot after that fix | the meter measured mono while the deliverable is stereo — identical channels sum |

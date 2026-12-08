@@ -164,10 +164,14 @@ def _flippers(c, xf, pose, alpha=1.0):
     for sgn in (-1, 1):
         if side == "side":
             # short paddle, swept back along the flank, mostly hidden by the body
-            spine = [(-0.28, sgn * 0.085),
-                     (-0.34, sgn * (0.105 + 0.055 * spread)),
-                     (-0.41, sgn * (0.135 + 0.105 * spread))]
-            widths = [0.040, 0.033, 0.003]
+            # swept back along the flank, BELOW the chin band: placing it under
+            # the head puts it on top of the white chin and reads as a mouth
+            # just BEHIND the head (x > 0.0). Anywhere under the head lands on
+            # the white chin band and reads as a mouth, not a fin.
+            spine = [(0.08, sgn * 0.175),
+                     (0.18, sgn * (0.215 + 0.06 * spread)),
+                     (0.27, sgn * (0.250 + 0.12 * spread))]
+            widths = [0.038, 0.030, 0.003]
         else:
             # belly/top: two big paddles spread wide — this is the pose that
             # makes the "gift" frames read, so they are deliberately generous
@@ -183,25 +187,32 @@ def _markings_side(c, xf, body_pts, box):
     """White chin band, eye patch, grey saddle — all clipped to the body."""
     clip = c.mask([("poly", xf(body_pts))], box)
 
-    # one continuous white band: jaw -> cheek -> flank, widest at the jaw
-    top_edge = catmull([(-0.885, 0.055), (-0.80, 0.09), (-0.66, 0.12), (-0.50, 0.14),
-                        (-0.28, 0.17), (-0.06, 0.19), (0.16, 0.17), (0.30, 0.12)], False, 6)
-    bot_edge = catmull([(0.30, 0.12), (0.14, 0.26), (-0.10, 0.29), (-0.34, 0.28),
-                        (-0.58, 0.25), (-0.78, 0.18), (-0.885, 0.105)], False, 6)
-    c.shape([("poly", xf(top_edge + bot_edge))], ORCA_WHITE, box=box, clip=clip)
+    # the white chin band: a STRAIGHT upper edge with a curved lower edge.
+    # Earlier versions built this from two curved edges, and wherever the two
+    # curves crossed the fill self-intersected into a black wedge — which read
+    # as a grin. One straight edge cannot cross anything.
+    lower = catmull([(-0.885, 0.085), (-0.78, 0.175), (-0.60, 0.245), (-0.40, 0.275),
+                     (-0.20, 0.280), (-0.02, 0.250)], False, 6)
+    # the top edge tapers into the tail of the band, so the patch ends in a
+    # point rather than a vertical wall
+    band = [(-0.885, 0.030), (-0.10, 0.150)] + lower[::-1]
+    c.shape([("poly", xf(band))], ORCA_WHITE, box=box, clip=clip)
 
     # eye patch — the single most identifiable orca marking
-    ex, ey = -0.30, -0.075
-    patch = [(ex - 0.105, ey + 0.012), (ex - 0.030, ey - 0.030), (ex + 0.050, ey - 0.034),
-             (ex + 0.088, ey - 0.004), (ex + 0.030, ey + 0.026), (ex - 0.048, ey + 0.030)]
-    c.shape([("poly", xf(catmull(patch, True, 6)))], ORCA_WHITE, box=box, clip=clip)
+    ex, ey = -0.295, -0.080
+    # an ELLIPSE, not a hand-looped polygon: the patch is an oval in the source,
+    # and a closed Catmull through six unevenly spaced points self-intersects
+    cx, cy = xf([(ex, ey)])[0]
+    c.shape([("ellipse", cx - 0.098 * xf.s, cy - 0.030 * xf.s,
+              cx + 0.098 * xf.s, cy + 0.030 * xf.s)], ORCA_WHITE, box=box, clip=clip)
 
     # pupil
-    c.ellipse(*xf([(ex + 0.012, ey + 0.004)])[0], 0.012 * xf.s, 0.011 * xf.s, ORCA_BLACK)
+    px_, py_ = xf([(ex + 0.020, ey + 0.002)])[0]
+    c.ellipse(px_, py_, 0.013 * xf.s, 0.012 * xf.s, ORCA_BLACK)
 
     # grey saddle behind the fin
-    sad = catmull([(0.02, -0.13), (0.10, -0.24), (0.22, -0.20), (0.20, -0.09),
-                   (0.10, -0.07)], True, 5)
+    sad = catmull([(0.15, -0.14), (0.22, -0.23), (0.32, -0.19), (0.31, -0.09),
+                   (0.22, -0.06)], True, 5)
     c.shape([("poly", xf(sad))], ORCA_GREY, 0.85, box=box, clip=clip)
 
 
@@ -264,10 +275,11 @@ def draw_orca(c: Canvas, pose=None, x=None, y=None, scale=1.0, rot=0.0,
 
     c.shape([("poly", xf(body_pts))], ORCA_BLACK, alpha)
 
-    if view == "side":
-        _markings_side(c, xf, body_pts, box)
-    else:
-        _markings_belly(c, xf, body_pts, box, rng, scale)
+    if scale >= 34:          # below this the markings are sub-pixel noise
+        if view == "side":
+            _markings_side(c, xf, body_pts, box)
+        else:
+            _markings_belly(c, xf, body_pts, box, rng, scale)
 
     _flippers(c, xf, pose, alpha)
 
