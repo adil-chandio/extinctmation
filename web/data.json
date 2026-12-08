@@ -7,7 +7,9 @@
   "dur": 830.56,
   "lufs": -14.9,
   "true_peak": -3.52,
-  "speech_ratio": 0.75
+  "speech_ratio": 0.75,
+  "driveId": "1OZU-KCe-azutHdKoJG2eDEY7iHO0oC6a",
+  "driveUrl": "https://drive.google.com/file/d/1OZU-KCe-azutHdKoJG2eDEY7iHO0oC6a/view"
  },
  "film": {
   "path": "../out/orca-first-minute.mp4",
