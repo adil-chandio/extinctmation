@@ -14,7 +14,12 @@
  "film": {
   "path": "../out/orca-first-minute.mp4",
   "dur": 60,
-  "fps": 30
+  "fps": 30,
+  "driveId": "1zRhRWhthKjOLhcEvcNg_0_XKdaUlPHk5",
+  "driveUrl": "https://drive.google.com/file/d/1zRhRWhthKjOLhcEvcNg_0_XKdaUlPHk5/view",
+  "bytes": 29398378,
+  "renderMs": 82000,
+  "drawMsPerFrame": 26.3
  },
  "cuts": [
   1.1,
@@ -5392,5 +5397,10 @@
    -15.1
   ]
  ],
- "refFrames": 60
+ "refFrames": 60,
+ "sourceZip": {
+  "driveId": "1WBqDhhfwNhNaOQAa9qYSdNOihOT0srf-",
+  "driveUrl": "https://drive.google.com/file/d/1WBqDhhfwNhNaOQAa9qYSdNOihOT0srf-/view",
+  "name": "orca-first-minute-v3-source.zip"
+ }
 }

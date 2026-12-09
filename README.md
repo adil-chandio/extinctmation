@@ -184,12 +184,13 @@ these were found and fixed:
 ## The film
 
 * **Drive — the film (public, no login):**
-  https://drive.google.com/file/d/1CIROBPUWFho2wxFFW8qXpcyhXhri4EuA/view
-  — `orca-first-minute-v2.mp4`, 36 MB, 1280×720, 30 fps, 60.0 s, H.264 + AAC
+  https://drive.google.com/file/d/1zRhRWhthKjOLhcEvcNg_0_XKdaUlPHk5/view
+  — `orca-first-minute-v3-fast.mp4`, 29.4 MB, 1280×720, 30 fps, 60.0 s, H.264 + AAC,
+  −14.96 LUFS / −3.56 dBTP, **rendered in 82 s**
 * **Drive — the full source (public, no login):**
-  https://drive.google.com/file/d/1gdWOoYD6hQdvg3U4WAtjkhLq3oEjdmoC/view
-  — `orca-first-minute-v2-source.zip`, 41 MB: engine, measurement pass, player,
-  rendered film, narration, README + START-HERE
+  https://drive.google.com/file/d/1WBqDhhfwNhNaOQAa9qYSdNOihOT0srf-/view
+  — `orca-first-minute-v3-source.zip`, 37 MB: engine, measurement pass, player,
+  rendered film, narration, contact sheet, README + START-HERE
 * **Interactive player:** `python3 serve.py` → `http://localhost:8000/web/`
   (film + cut timeline + forensic HUD + source compare mode)
 * **Local copy:** `out/orca-first-minute.mp4` — rebuild it any time with
