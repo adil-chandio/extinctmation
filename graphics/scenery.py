@@ -18,6 +18,8 @@ import numpy as np
 from vcanvas import Canvas, catmull
 from palette import *
 
+_ABYSS: dict = {}
+
 
 # ------------------------------------------------------------------ underwater
 def abyss(c: Canvas, t: float, depth=1.0, shafts=4, shaft_alpha=0.10, seed=0,
@@ -25,8 +27,21 @@ def abyss(c: Canvas, t: float, depth=1.0, shafts=4, shaft_alpha=0.10, seed=0,
     """Layered abyssal water: gradient planes, god rays, drifting marine snow."""
     shallow, deep = (26, 56, 62), (2, 3, 4)
     mid = (14, 34, 46)
-    c.vgradient(0, int(c.h * 0.45), shallow, mid)
-    c.vgradient(int(c.h * 0.45), c.h, mid, deep)
+    # The water column and the sea floor never change: build them once per
+    # (size, depth) and restore the snapshot. Only the rays animate.
+    key = (c.w, c.h, round(depth, 3), bottom, surface)
+    bank = _ABYSS.setdefault(key, {})
+    snap = bank.get("base")
+    if snap is None:
+        c.vgradient(0, int(c.h * 0.45), shallow, mid)
+        c.vgradient(int(c.h * 0.45), c.h, mid, deep)
+        if bottom:
+            d = catmull([(-60, c.h * 0.995), (c.w * 0.3, c.h * 0.96),
+                         (c.w * 0.62, c.h * 1.0), (c.w + 60, c.h * 0.97)], False, 6)
+            c.poly(d + [(c.w + 60, c.h + 10), (-60, c.h + 10)], (3, 6, 8), 0.9)
+        bank["base"] = c.snapshot()
+    else:
+        c.restore(snap)
 
     # god rays: soft wedges slanting from the surface
     if shafts:
@@ -41,11 +56,6 @@ def abyss(c: Canvas, t: float, depth=1.0, shafts=4, shaft_alpha=0.10, seed=0,
                    (x0 + w1 / 2 + drift, bot), (x0 - w1 / 2 + drift, bot)]
             c.poly(pts, SHAFT, shaft_alpha * (0.7 + 0.3 * math.sin(t * 0.5 + i)))
 
-    if bottom:
-        # the faintest hint of a sea floor
-        d = catmull([(-60, c.h * 0.995), (c.w * 0.3, c.h * 0.96),
-                     (c.w * 0.62, c.h * 1.0), (c.w + 60, c.h * 0.97)], False, 6)
-        c.poly(d + [(c.w + 60, c.h + 10), (-60, c.h + 10)], (3, 6, 8), 0.9)
 
 
 def marine_snow(c: Canvas, t: float, n=46, seed=7, speed=9.0, alpha=0.5):
@@ -94,11 +104,15 @@ def surface(c: Canvas, t: float, horizon=0.52, mist=1.0, sun=None, sea_t=(0, 0, 
         c.poly(poly, col)
         # treeline spikes on the nearest layer
         if i == 2:
+            # 52 separate composites cost ~2 ms; batched into one mask it is
+            # ~0.15 ms and pixel-identical.
+            trees = []
             for k in range(52):
                 u = k / 51
                 x = -20 + u * (c.w + 40)
                 y = ybase - 34 * (0.55 + 0.45 * math.sin(u * 6.1 + i * 2.0 + t * 0.05))
-                c.poly([(x, y + 4), (x + 3, y - 7), (x + 6, y + 4)], (44, 58, 54))
+                trees.append([(x, y + 4), (x + 3, y - 7), (x + 6, y + 4)])
+            c.polys(trees, (44, 58, 54))
 
     # horizontal mist band at the waterline
     c.vgradient(hz - int(22 * mist), hz + int(10 * mist), SKY_HAZE, (150, 168, 172), gamma=0.7)
@@ -175,7 +189,17 @@ def polaroid(c: Canvas, x, y, w, h, rot, content, t, caption="", alpha=1.0):
 def film_frame(c: Canvas, x0, y0, x1, y1, content, t, source="", alpha=1.0):
     """A documentary still: thin bright frame, dark surround, source attribution."""
     c.rect(x0 - 4, y0 - 4, x1 + 4, y1 + 4, FILM_FRAME, alpha)
-    content(c, x0, y0, x1, y1)
+    prev = getattr(c, "grain_box", None)
+    c.grain_box = (x0, y0, x1, y1)      # stills grain only their own frame
+    # A documentary still paints INSIDE its frame only. Without this the
+    # painter's own full-width / full-height gradients repainted the picture
+    # (visible as a black band swallowing the film frame in shot 4).
+    c.push_clip((x0, y0, x1, y1))
+    try:
+        content(c, x0, y0, x1, y1)
+    finally:
+        c.pop_clip()
+        c.grain_box = prev
     if source:
         c.text(x0 + 3, y1 + 15, source, 11, (150, 160, 160), False, "ls", 0.85 * alpha)
 

@@ -124,6 +124,44 @@ serve.py      preview server with byte-range support
 
 ---
 
+## Speed: 250 s → 82 s, same picture
+
+The first working render took **250 s** for 60 s of film. Profiling (not
+guessing) found the bottleneck in the rasteriser, and nothing else:
+
+| Measured | Before | After | Why it was expensive |
+|---|---|---|---|
+| drawing per frame | **122.8 ms** | **26.3 ms** | supersampled 2× tiles + full-frame float maths |
+| polygon fill | 0.607 ms/shape | 0.031 ms/shape | PIL's polygon fill is *already* antialiased; 2× + box-downsample bought nothing |
+| vignette | 14 ms/frame | 3.9 ms/frame | rebuilt a `meshgrid` mask every frame → now cached and pasted |
+| grain | 16.8 ms/frame | 1.6 ms/frame | synthesised (H,W,1) gaussian every frame → prebuilt plate + `ImageChops.add` |
+| "and WATCHES YOU" globe | 23 ms of masks | 3 ms | full-frame masks for features that live inside one box |
+| documentary stills | 50 ms | 19 ms | 52 separate tree composites → one batched mask; grain confined to the frame |
+| **full film** | **250 s** | **82 s** | 3.0× faster, with the picture verified below |
+
+The engine is now 8-bit throughout (the composite is done by PIL in C), which
+also removed an entire class of clipping and banding problems.
+
+### How "same picture" was verified, not assumed
+Rendered 24 frames (one per shot, mid-shot) from the **old** and **new**
+rasterisers and diffed them:
+
+* mean absolute difference per pixel: **2.6 – 5.7 / 255** (that is the grain
+  amplitude — the two renders use independent noise);
+* 99th-percentile difference: **≤ 24 / 255** on every one of the 24 shots;
+* whole-film SSIM against the previous deliverable: **0.990** after a 1.5 px
+  blur (blur removes the independent grain), minimum per-frame **0.979**.
+
+Two real bugs were found *by* that comparison and are worth recording:
+
+* **uint8 × uint8 overflow** in the clip multiply silently erased every clipped
+  marking (the orca's eye patch and chin band) — 255×255 wraps to 1.
+* `vgradient` was cached **by size, not by position**, so a full-height
+  gradient drawn inside a documentary still was served the full-frame column
+  and repainted the whole picture. This is what clipped the film frame and let
+  the still bleed across the screen in shots **4, 6 and 17** — and the same bug
+  was present in the previously delivered file.
+
 ## Iteration log (what the inspection loop caught)
 
 Every scene was reviewed as a still before it went into the film, which is how
@@ -140,6 +178,8 @@ these were found and fixed:
 | Two cuts invisible | dark card → dark scene: neither global luma nor a global histogram sees it; a **pooled 32×18 grid diff** does |
 | Audio 8 LU too quiet | RMS is not loudness; BS.1770 K-weighting is required |
 | Audio 3 LU too hot after that fix | the meter measured mono while the deliverable is stereo — identical channels sum |
+| Documentary still bleeding over the whole frame, its border clipped | gradients were cached by size, not position (see *Speed* above) |
+| Orca's eye patch and chin band vanishing | 8-bit clip mask multiplied in uint8, where 255×255 overflows |
 
 ## The film
 
@@ -153,4 +193,4 @@ these were found and fixed:
 * **Interactive player:** `python3 serve.py` → `http://localhost:8000/web/`
   (film + cut timeline + forensic HUD + source compare mode)
 * **Local copy:** `out/orca-first-minute.mp4` — rebuild it any time with
-  `graphics/render_mp4.py` (≈4 min on one core, no GPU)
+  `graphics/render_mp4.py` (**≈82 s** end-to-end on two cores, no GPU)

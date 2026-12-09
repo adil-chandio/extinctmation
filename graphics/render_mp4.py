@@ -255,15 +255,63 @@ def mix_voice(bed: np.ndarray, v: np.ndarray, sr: int, dur: float) -> np.ndarray
 
 
 # ------------------------------------------------------------------- pipeline
+# ------------------------------------------------------------ timeline sheet
+def timeline_sheet(path, bounds: list[float], labelled: bool = True) -> None:
+    """
+    Render ONE figure showing all 24 shots, named and timed.
+
+    A contact sheet answers "what does the film look like"; it cannot answer
+    "at what second does shot 17 start". This draws each shot's midpoint once
+    and lays it out on a flat strip with its measured in/out times.
+    """
+    from PIL import Image, ImageDraw
+    from vcanvas import _font
+    n = len(bounds) - 1
+    cols, cw, ch = 4, 380, 226
+    rows = (n + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cw + 20, rows * ch + 64), (9, 12, 14))
+    dr = ImageDraw.Draw(sheet)
+    c = Canvas(1280, 720)
+    shots = SHOTS_MOD.SHOTS
+    for i in range(n):
+        t = bounds[i] + 0.5 * (bounds[i + 1] - bounds[i])
+        c.clear((0, 0, 0))
+        render_frame(c, t, bounds, shots)
+        thumb = c.image().resize((cw - 16, (cw - 16) * 9 // 16), Image.LANCZOS)
+        r, k = divmod(i, cols)
+        x, y = 10 + k * cw, 56 + r * ch
+        dr.rectangle([x - 2, y - 2, x + thumb.width + 2, y + thumb.height + 26],
+                     fill=(22, 28, 32))
+        sheet.paste(thumb, (x, y))
+        if labelled:
+            dr.text((x + 1, y + thumb.height + 6),
+                    f"{i + 1:02d}   {bounds[i]:5.1f}-{bounds[i + 1]:5.1f} s",
+                    font=_font(14, True), fill=(236, 232, 220))
+            txt = f"{bounds[i + 1] - bounds[i]:4.1f}s"
+            w = dr.textlength(txt, font=_font(14, True))
+            dr.text((x + thumb.width - w, y + thumb.height + 6), txt,
+                    font=_font(14, True), fill=(247, 184, 88))
+    dr.text((12, 20), "ORCA FIRST MINUTE  -  24 SHOTS  -  23 MEASURED CUTS",
+            font=_font(21, True), fill=(247, 184, 88))
+    r2 = "rebuilt from analysis/data/forensics.json"
+    dr.text((cols * cw + 8 - dr.textlength(r2, font=_font(14, False)), 26), r2,
+            font=_font(14, False), fill=(150, 168, 176))
+    sheet.save(path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--dur", type=float, default=60.0)
     ap.add_argument("--out", default=str(ROOT / "out" / "orca-first-minute.mp4"))
     ap.add_argument("--crf", type=int, default=19)
+    ap.add_argument("--preset", default="veryfast",
+                    help="x264 speed/size preset: ultrafast … veryslow")
     ap.add_argument("--shot", type=int, default=None, help="render a single shot")
     ap.add_argument("--still", action="store_true", help="write a PNG, no video")
     ap.add_argument("--voice", default=None, help="narration wav to mix in")
+    ap.add_argument("--timeline", metavar="PNG",
+                    help="render a labelled contact sheet of all 24 shots and exit")
     args = ap.parse_args()
 
     bounds, forensic = load_timeline()
@@ -292,6 +340,11 @@ def main() -> None:
         return
 
     n = int(round(args.dur * args.fps))
+    if args.timeline:
+        timeline_sheet(args.timeline, bounds)
+        print(f"  -> {args.timeline}")
+        return
+
     audio = make_audio(args.dur, narration=Path(args.voice) if args.voice else None)
 
     tmp_audio = ROOT / "out" / ".bed.wav"
@@ -306,7 +359,7 @@ def main() -> None:
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1280x720", "-r", str(args.fps),
            "-i", "pipe:0",
            "-i", str(tmp_audio),
-           "-c:v", "libx264", "-preset", "medium", "-crf", str(args.crf),
+           "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
            "-shortest", args.out]
@@ -315,8 +368,7 @@ def main() -> None:
     assert proc.stdin is not None
     for i in range(n):
         t = t0 + i / args.fps
-        c.buf[...] = 0          # clear (canvas state must not leak between frames)
-        c.buf[:, :] = (0, 0, 0)
+        c.clear((0, 0, 0))      # canvas state must not leak between frames
         render_frame(c, t, bounds, shots)
         proc.stdin.write(c.to_uint8().tobytes())
         if i % 30 == 0 or i == n - 1:

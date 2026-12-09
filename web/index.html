@@ -165,6 +165,18 @@
         </div>
       </div>
       <div class="card" style="margin-top:18px">
+        <h2>The whole film on one sheet · 24 shots, 23 measured cuts</h2>
+        <a href="timeline.png" target="_blank" rel="noopener">
+          <img src="timeline.png" alt="labelled contact sheet of all 24 shots with their measured in and out times"
+               style="width:100%;display:block;border-radius:6px;border:1px solid #1e282c">
+        </a>
+        <div class="lbl2" style="margin-top:10px">
+          Rendered by <code>render_mp4.py --timeline</code> from the same shot code as the film —
+          every frame here is the actual artwork at that shot's midpoint, labelled with the cut
+          times measured from the source. Click to open full size.
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
         <h2>Source reference frames · 1 fps region</h2>
         <div class="thumbs" id="thumbs"></div>
         <div class="lbl2" style="margin-top:10px">Click a frame to fill in the compare pane.</div>
@@ -178,7 +190,8 @@
     minute's <b>structure</b> (shot count, cut times, caption copy, palette, loudness) with
     original vector artwork; it is not a copy of the footage.<br>
     Built with: PIL + numpy (+scipy) vector rasteriser · procedural orca rig · ffmpeg H.264/AAC ·
-    synthesised ambience · narration script written from the measured caption copy.
+    synthesised ambience · narration script written from the measured caption copy.<br>
+    Rebuilt in 26 ms per frame (whole 60 s film in 82 s on two cores, no GPU).
   </footer>
 </div>
 

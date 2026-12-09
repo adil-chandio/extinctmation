@@ -35,6 +35,7 @@ timeline is therefore a reconstruction, not an impression:
 from __future__ import annotations
 
 import math
+from PIL import Image, ImageDraw
 
 import numpy as np
 
@@ -121,20 +122,42 @@ def shot_02(c, lt, dur, ctx):
             appear=0.25, size=42)
 
 
+_STARS = {}
+
+
+def _stars_layer(c):
+    """Static starfield rasterised once into an RGBA layer."""
+    key = (c.w, c.h)
+    im = _STARS.get(key)
+    if im is None:
+        from PIL import Image
+        rng = np.random.default_rng(21)
+        im = Image.new("RGBA", (c.w, c.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for _ in range(110):
+            x, y = float(rng.uniform(0, c.w)), float(rng.uniform(0, c.h))
+            r = float(rng.uniform(0.5, 1.5))
+            a = int(255 * rng.uniform(0.05, 0.20))
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(130, 158, 168, a))
+        _STARS[key] = im
+    return im
+
+
 def shot_03(c, lt, dur, ctx):
     """Globe: the world, then a hard push in to the Pacific Northwest."""
     c.vgradient(0, c.h, (7, 16, 24), (3, 7, 12))
-    rng = np.random.default_rng(21)
-    for i in range(110):
-        x, y = rng.uniform(0, c.w), rng.uniform(0, c.h)
-        r = rng.uniform(0.5, 1.5)
-        c.ellipse(x, y, r, r, (130, 158, 168), rng.uniform(0.05, 0.20))
+    # stars are static: rasterised once into an RGBA layer and pasted
+    stars = _stars_layer(c)
+    c.img.paste(stars, (0, 0), stars)
+    c._buf_src = None
 
     zoom = 0.62 + 2.55 * ease(lt / max(dur, 0.01), "inout")
     cx, cy = c.w * 0.50, c.h * 0.50
     R = c.h * 0.30 * zoom
     box = (int(cx - R) - 4, int(cy - R) - 4, int(cx + R) + 4, int(cy + R) + 4)
 
+    # Every feature below lives inside the globe, so clip to its box once:
+    # a full-frame 1100x1100 mask + shade_radial cost ~20 ms per frame.
     ocean = c.mask([("ellipse", cx - R, cy - R, cx + R, cy + R)], box)
     c.composite(ocean, box, (16, 62, 88))
 
@@ -183,9 +206,10 @@ def shot_03(c, lt, dur, ctx):
     # shaded terminator + lit crescent + atmosphere
     c.shade_radial(cx - R * 1.45, cy - R * 1.15, R * 2.3, 0.72, 1.5)
     c.radial(cx + R * 0.35, cy - R * 0.45, R * 1.25, (70, 150, 190), 0.16, 2.2)
-    c.composite(1.0 - ocean, box, (0, 0, 0), 0.0)   # keep outside pure background
+    # atmosphere = a 6 % larger disc minus the globe itself (integer masks)
     glow = c.mask([("ellipse", cx - R * 1.06, cy - R * 1.06, cx + R * 1.06, cy + R * 1.06)], box)
-    c.composite(np.clip(glow - ocean, 0, 1), box, (64, 140, 176), 0.22)
+    ring_m = np.clip(glow.astype(np.int16) - ocean.astype(np.int16), 0, 255).astype(np.uint8)
+    c.composite(ring_m, box, (64, 140, 176), 0.22)
 
     caption(c, lt, [("northern ", CAP_WHITE), ("VANCOUVER ISLAND", CAP_AMBER)],
             appear=0.55, size=40)
